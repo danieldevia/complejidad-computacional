@@ -15,19 +15,22 @@ void burbuja(int *arr, int n) {
     }
 }
 
-void selectionSort(int *arr, int n) {
-    int i, j, min_idx, temp;
-    for (i = 0; i < n - 1; i++) {
-        min_idx = i;
-        for (j = i + 1; j < n; j++) {
-            if (*(arr + j) < *(arr + min_idx)) {
-                min_idx = j;
+void shellSort(int *arr, int n) {
+    // gap comienza en n/2 y se reduce a la mitad en cada iteración
+    for (int gap = n / 2; gap > 0; gap /= 2) {
+        for (int i = gap; i < n; i++) {
+            int temp = *(arr + i); // valor actual
+            int j = i;
+
+            // desplazamos elementos mayores hacia adelante usando punteros
+            while (j >= gap && *(arr + j - gap) > temp) {
+                *(arr + j) = *(arr + j - gap);
+                j -= gap;
             }
+
+            // insertamos temp en su posición
+            *(arr + j) = temp;
         }
-        // Intercambio
-        temp = *(arr + i);
-        *(arr + i) = *(arr + min_idx);
-        *(arr + min_idx) = temp;
     }
 }
 
@@ -122,8 +125,6 @@ int main() {
     
     clock_t start, end;
     double cpu_time_used;
-
-    start = clock();
 	
 	printf("Seleccione el metodo de ordenamiento: ");
     printf("Menu \n1. Burbuja\n2. Insercion\n3. Shellshort\n4. Quicksort\n");
@@ -132,31 +133,37 @@ int main() {
 
     switch (m) {
         case 1:
+            start = clock();
             burbuja(arreglo, cantidad);
+            end = clock();
             break;
         case 2:
+            start = clock();
             insertionSort(arreglo, cantidad);
+            end = clock();
             break;
         case 3:
-            selectionSort(arreglo, cantidad);
+            start = clock();
+            shellSort(arreglo, cantidad);
+            end = clock();
             break;
         case 4:
+            start = clock();
             quickSort(arreglo, 0, cantidad - 1);
+            end = clock();
             break;
         default:
             printf("Opción invalida.\n");
             free(arreglo);
             return 1;
     }
-    
-     end = clock();
 
-    cpu_time_used = ((double) (end - start)) / CLOCKS_PER_SEC;
+    cpu_time_used = ((double) (end - start) / CLOCKS_PER_SEC) * 1000;
 
     printf("Datos ordenados:\n");
-    imprimirArreglo(arreglo, cantidad);
+    //imprimirArreglo(arreglo, cantidad);
 
-	printf("Tiempo de ejecucion: %f segundos\n", cpu_time_used);
+	printf("Tiempo de ejecucion: %f milisegundos\n", cpu_time_used);
 	 
     free(arreglo);
     return 0;
